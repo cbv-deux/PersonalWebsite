@@ -1,0 +1,63 @@
+name: Deploy to GitHub Pages
+
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+concurrency:
+  group: github-pages
+  cancel-in-progress: false
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+      pages: read
+    steps:
+      - name: Check out Markdown and assets
+        uses: actions/checkout@v6
+        with:
+          persist-credentials: false
+      - name: Configure GitHub Pages
+        uses: actions/configure-pages@v5
+      - name: Install Kodama
+        env:
+          KODAMA_VERSION: 1.4.0
+          KODAMA_SHA256: d973b10ef25006c998d40e25a685ee61ec47ff11c6eb378cf918ea211f993bef
+        run: |
+          set -euo pipefail
+          asset="kodama-v${KODAMA_VERSION}-x86_64-unknown-linux-gnu.tar.gz"
+          archive="$RUNNER_TEMP/$asset"
+          curl --fail --silent --show-error --location --retry 3 \
+            "https://github.com/kodama-community/kodama/releases/download/v${KODAMA_VERSION}/$asset" \
+            --output "$archive"
+          printf '%s  %s\n' "$KODAMA_SHA256" "$archive" | sha256sum --check -
+          mkdir -p "$RUNNER_TEMP/kodama"
+          tar -xzf "$archive" -C "$RUNNER_TEMP/kodama" kodama
+          "$RUNNER_TEMP/kodama/kodama" --version
+          echo "$RUNNER_TEMP/kodama" >> "$GITHUB_PATH"
+      - name: Validate and build the site
+        run: |
+          kodama check --strict
+          kodama build --no-cache
+          test -s dist/index.html
+      - name: Upload static site
+        uses: actions/upload-pages-artifact@v4
+        with:
+          path: dist
+
+  deploy:
+    needs: build
+    runs-on: ubuntu-latest
+    permissions:
+      pages: write
+      id-token: write
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - name: Publish to GitHub Pages
+        id: deployment
+        uses: actions/deploy-pages@v4

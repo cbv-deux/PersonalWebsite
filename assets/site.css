@@ -1,0 +1,8 @@
+/* The original transparent banner contains dark lettering. */
+article img[src$="/MyPhoto.png"] {
+  display: block;
+  max-width: 100%;
+  height: auto;
+  background-color: #fffdf8;
+  border-radius: 0.375rem;
+}

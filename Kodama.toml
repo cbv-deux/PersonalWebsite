@@ -1,0 +1,45 @@
+[kodama]
+trees = "trees"
+assets = "assets"
+# All pages are at the same level. Keep links portable between localhost and Pages.
+base-url = "./"
+theme-lock = false
+themes = []
+
+[toc]
+placement = "right"
+sticky = true
+mobile-sticky = true
+max-width = "45ex"
+
+[text]
+edit = "[edit]"
+toc = "目录 / Contents"
+references = "参考 / References"
+backlinks = "反向链接 / Backlinks"
+
+[build]
+typst-root = "trees"
+short-slug = false
+pretty-urls = false
+footer-mode = "link"
+footer-sort-by = "slug"
+inline-css = false
+inline-script = false
+allow-unsafe-html = false
+pre-render-math = false
+asref = false
+output = "dist"
+elaborate-cjk-text = true
+
+[serve]
+output = ".cache/preview"
+command = []
+
+[publish]
+rss = false
+
+[suffix]
+markdown = "md"
+typst = "typst"
+typst-lib = "typ"
